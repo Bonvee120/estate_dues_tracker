@@ -1,4 +1,5 @@
 from estate_tracker.members import find_member
+from estate_tracker.logger import log_event
 
 
 MONTHLY_DUES = 5000
@@ -6,7 +7,11 @@ MONTHLY_DUES = 5000
 
 def record_payment(data):
     """Record a payment for a member."""
-    name = input("Enter member's name: ").strip()
+    name = input("Enter member's name: ")
+
+    if not name:
+        print("Member name cannot be empty.")
+        return
 
     member = find_member(data, name)
 
@@ -14,14 +19,29 @@ def record_payment(data):
         print("Member not found.")
         return
 
-    month = input("Enter payment month: ").strip()
+    month = input("Enter payment month: ")
+
+    if not month:
+        print("Payment month cannot be empty.")
+        return
 
     for payment in member["payments"]:
         if payment["month"].lower() == month.lower():
             print(f"A payment for {month} has already been recorded.")
             return
 
-    amount = float(input("Enter payment amount: "))
+    while True:
+        try:
+            amount = float(input("Enter payment amount: "))
+
+            if amount <= 0:
+                print("Payment amount must be greater than zero.")
+                continue
+
+            break
+
+        except ValueError:
+            print("Invalid amount. Please enter a number.")
 
     payment = {
         "month": month,
@@ -30,12 +50,20 @@ def record_payment(data):
 
     member["payments"].append(payment)
 
+    log_event(
+        f"Payment recorded: {member['name']}, {month}, ₦{amount:,.2f}"
+    )
+
     print(f"Payment recorded for {member['name']}.")
 
 
 def show_payment_history(data):
     """Show all payments made by a member."""
     name = input("Enter member's name: ").strip()
+
+    if not name:
+        print("Member name cannot be empty.")
+        return
 
     member = find_member(data, name)
 
@@ -54,7 +82,7 @@ def show_payment_history(data):
 
 
 def get_payment_status(member, month):
-    """Return the payment status for a member for a specific month."""
+    """Return payment status for a member for a specific month."""
     for payment in member["payments"]:
         if payment["month"].lower() == month.lower():
             amount_paid = payment["amount"]
@@ -72,6 +100,10 @@ def show_payment_status(data):
     """Show payment status for all members for a specific month."""
     month = input("Enter month to check: ").strip()
 
+    if not month:
+        print("Payment month cannot be empty.")
+        return
+
     print(f"\nPayment status for {month}:")
 
     for member in data["members"]:
@@ -81,3 +113,5 @@ def show_payment_status(data):
             print(f"{member['name']}: Up to date")
         else:
             print(f"{member['name']}: Owing ₦{amount_owed:,.2f}")
+
+    log_event(f"Payment status checked for {month}")

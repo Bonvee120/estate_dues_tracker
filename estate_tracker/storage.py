@@ -15,8 +15,10 @@ def load_data():
     try:
         with open(DATA_FILE, "r") as file:
             return json.load(file)
+
     except FileNotFoundError:
         return {"members": []}
+
     except json.JSONDecodeError:
         print("Sorry, the data file is corrupted. Starting with empty data.")
         return {"members": []}

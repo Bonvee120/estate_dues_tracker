@@ -1,47 +1,46 @@
-from estate_tracker.storage import save_data, load_data
-
-
-data = load_data()
-
-print("Current data:")
-print(data)
-
-data["members"].append({
-    "name": "John Doe",
-    "phone": "08012345678",
-    "payments": []
-})
-
-save_data(data)
-
-print("Data saved.")
-
 from estate_tracker.storage import load_data, save_data
 from estate_tracker.members import register_member
+from estate_tracker.logger import log_event
+import estate_tracker.payments as payments
 
 
 data = load_data()
 
-register_member(data)
-
-save_data(data)
-
-from estate_tracker.storage import load_data, save_data
-from estate_tracker.payments import record_payment, show_payment_history
+log_event("Estate dues tracker started")
 
 
-data = load_data()
+while True:
+    print("\n=================================")
+    print("      ESTATE UNION DUES TRACKER")
+    print("=================================")
+    print("1. Register member")
+    print("2. Record payment")
+    print("3. View payment history")
+    print("4. Check payment status")
+    print("5. Exit")
 
-record_payment(data)
+    choice = input("Choose an option: ")
 
-save_data(data)
+    if choice == "1":
+        register_member(data)
+        save_data(data)
 
-show_payment_history(data)
+    elif choice == "2":
+        payments.record_payment(data)
+        save_data(data)
 
-from estate_tracker.storage import load_data
-from estate_tracker.payments import show_payment_status
+    elif choice == "3":
+        payments.show_payment_history(data)
+        log_event("Payment history viewed")
 
+    elif choice == "4":
+        payments.show_payment_status(data)
+        log_event("Payment status checked")
 
-data = load_data()
+    elif choice == "5":
+        log_event("Estate dues tracker closed")
+        print("Thank you. Goodbye!")
+        break
 
-show_payment_status(data)
+    else:
+        print("Invalid option. Please choose 1-5.")
